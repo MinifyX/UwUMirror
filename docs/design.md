@@ -83,9 +83,9 @@ her face: UwU eyes, round `w` mouth, blush.
 - **Sticker style**, unchanged: plum outlines `#4B1D3F`, pink body `#FF6FA6`,
   light glass `#FFB8D3`, a white die-cut edge. Fixed artwork, same in dark
   mode.
-- **App icon** on UwUMail's pastel tile; **taskbar icon** Nyu alone, upright,
-  a phone beside her with waves running into the glass, so it reads as
-  mirroring. Sources in `brand/`, the React version in
+- **App icon** on UwUMail's pastel tile; **taskbar icon** alone,
+  without the tile: a phone with an arrow to a monitor, a soft pink sticker
+  from UwUSuite-Design (`brand/app-icons-v2`). Sources in `brand/`, the React version in
   `apps/desktop/src/components/nyu/`; `node scripts/icons.mjs` regenerates the
   desktop icons.
 - **Scenes** (320 × 220): welcome, waiting (a phone beaming at Nyu), connecting

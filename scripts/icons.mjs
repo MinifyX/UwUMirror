@@ -2,11 +2,11 @@
 //
 //   node scripts/icons.mjs
 //
-// The taskbar, the window, the setup and Linux menus get Nyu without the tile:
-// brand/uwumirror-taskbar-icon.svg, upright, on a transparent background. At 16 and 24 px the ICO
-// uses brand/uwumirror-taskbar-icon-small.svg instead, with thicker outlines, a faceless glass and
-// a single wave, which otherwise turn to mush at that size. The macOS icon.icns and the Square*/StoreLogo tiles
-// come from the app icon, brand/uwumirror-app-icon.svg, like the website and GitHub.
+// The taskbar, the window, the setup and Linux menus get the phone and monitor sticker without the
+// tile: brand/uwumirror-taskbar-icon.svg on a transparent background. At 16 and 24 px the ICO uses
+// brand/uwumirror-taskbar-icon-small.svg, the same drawing until there is a simplified cut. The macOS
+// icon.icns and the Square*/StoreLogo tiles come from the app icon, brand/uwumirror-app-icon.svg,
+// like the website and GitHub. All come from UwUSuite-Design brand/app-icons-v2.
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
