@@ -40,8 +40,9 @@ Moving to a newer version: `docs/migration.md` in the package.
 ## Nyu and the icon
 
 - Nyu is the package's painted Nyu, UwUMirror's prop pose is `spiegel` (`main.tsx`). The poses
-  are private: release builds get them through the package's `nyu-assets` action and the secret
-  `NYU_TOKEN` (`installers.yml`); a build without it shows no Nyu. A real error (the video can't
+  come from the public Nyu repo (all rights reserved, only for official MinifyX apps): release
+  builds get them through the package's `nyu-assets` action (`installers.yml`), which fails the
+  build when no poses arrive; a local build without them shows no Nyu. A real error (the video can't
   be decoded) shows no Nyu.
 - The app icon is the suite's sticker icon (a phone with an arrow to a screen) from the
   package's `brand/app-icons-v2`, copied to `brand/`. `pnpm --filter @uwumirror/desktop icons`
