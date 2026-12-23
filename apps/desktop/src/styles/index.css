@@ -1,0 +1,313 @@
+/*
+ * The suite first (Tailwind for the package's components, then @uwusuite/design: tokens, UwU
+ * Sans, base layer, motion, title bar), then what only UwUMirror has: the tabs with their close
+ * buttons, the start page's layout and the dark stage. Everything else is package components and
+ * Tailwind classes.
+ */
+@import 'tailwindcss';
+@import '@uwusuite/design/tailwind.css';
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--uwu-canvas);
+  color: var(--uwu-ink);
+}
+
+/* ── Shell: title bar, tabs, the page ────────────────────── */
+
+.shell {
+  height: 100%;
+}
+
+/* Made inert while a dialog is open. */
+.background {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100%;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ── Tabs: one per stream, closing the tab ends the stream ─ */
+
+.tabbar {
+  display: flex;
+  align-items: flex-end;
+  min-height: 40px;
+  padding: 6px 10px 0;
+  background: var(--uwu-surface);
+  border-bottom: 1px solid var(--uwu-hairline);
+}
+
+.tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: 0;
+  max-width: 220px;
+  border-radius: var(--uwu-radius-control) var(--uwu-radius-control) 0 0;
+  color: var(--uwu-muted);
+}
+
+.tab:hover {
+  background: var(--uwu-elevated);
+}
+
+.tab[data-active='true'] {
+  background: var(--uwu-canvas);
+  color: var(--uwu-ink);
+  box-shadow: inset 0 2px 0 var(--uwu-accent);
+}
+
+/* The sliding pill (NavIndicator) carries the active tab's look while it is there. */
+.tabs .uwu-nav-indicator {
+  background: var(--uwu-canvas);
+  box-shadow: inset 0 2px 0 var(--uwu-accent);
+}
+[data-uwu-indicator] .tab[data-uwu-indicated] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tab-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px 4px 8px 12px;
+  border-radius: inherit;
+  color: inherit;
+}
+
+.tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: var(--uwu-radius-small);
+  color: var(--uwu-muted);
+  opacity: 0;
+}
+
+.tab:hover .tab-close,
+.tab[data-active='true'] .tab-close,
+.tab-close:focus-visible {
+  opacity: 1;
+}
+
+.tab-close:hover {
+  background: var(--uwu-accent-tint);
+  color: var(--uwu-accent-ink);
+}
+
+.tab-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+/* The state dot sits on the device icon's corner, cut out of the tab's colour. */
+.tab-icon > :last-child:not(svg) {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  border: 1.5px solid var(--uwu-surface);
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+.tab[data-active='true'] .tab-icon > :last-child:not(svg) {
+  border-color: var(--uwu-canvas);
+}
+
+/* ── Start page ──────────────────────────────────────────── */
+
+.home {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 28px 32px;
+}
+
+.home-column {
+  display: grid;
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  line-height: var(--uwu-leading-reading);
+}
+
+.steps li::marker {
+  color: var(--uwu-accent-ink);
+  font-weight: 700;
+}
+
+/* Our own SVG from Rust's qrcode crate, always black on white so phones can read it. */
+.qr-frame {
+  display: grid;
+  place-items: center;
+  width: 200px;
+  height: 200px;
+  padding: 8px;
+  border-radius: var(--uwu-radius-card);
+  background: #fff; /* uwu-lint-disable-line raw-colour -- QR codes are read black on white, whatever the theme */
+  border: 1px solid var(--uwu-border);
+}
+
+.qr-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── A stream on its stage ───────────────────────────────── */
+
+/*
+ * Like UwURDP's remote desktop, the stage is always dark whatever the theme: a light frame
+ * around a phone screen glares, and the picture's own colours are the device's business —
+ * never tinted, filtered or rounded.
+ */
+
+.stream {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--uwu-hairline);
+  background: var(--uwu-surface);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--uwu-stage);
+  color: var(--uwu-stage-ink);
+}
+
+/* The picture: as big as the stage allows, in its own aspect ratio — a canvas is a replaced
+   element, so object-fit letterboxes it like a video. */
+.player {
+  position: absolute;
+  inset: 0;
+}
+
+.player canvas,
+.player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stage[data-waiting='true'] .player {
+  visibility: hidden;
+}
+
+/* ── Full screen: nothing but the picture and a bar that shows on hover ── */
+
+.shell[data-fullscreen='true'] .uwu-titlebar,
+.shell[data-fullscreen='true'] .tabbar {
+  display: none;
+}
+
+.shell[data-fullscreen='true'] .background {
+  grid-template-rows: 1fr;
+}
+
+.fullscreen-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(640px, calc(100vw - 24px));
+  padding: 8px 10px 8px 16px;
+  border-radius: 0 0 var(--uwu-radius-card) var(--uwu-radius-card);
+  background: var(--uwu-stage-overlay);
+  color: var(--uwu-stage-ink);
+  box-shadow: var(--uwu-shadow-float);
+  transform: translate(-50%, -100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .fullscreen-bar {
+    transition: transform var(--uwu-duration-fast) var(--uwu-ease-out);
+  }
+}
+
+/* A strip along the top edge brings the bar down, like mstsc's. */
+.fullscreen-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+}
+
+.fullscreen-bar:hover,
+.fullscreen-bar:focus-within {
+  transform: translate(-50%, 0);
+}

@@ -1,10 +1,18 @@
+import {
+  AccentPicker,
+  Button,
+  Dialog,
+  NavIndicator,
+  NyuScene,
+  Segmented as UwuSegmented,
+  SettingRow,
+  Switch,
+  TextInput,
+} from '@uwusuite/design';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, errorText, type AdbStatus, type AppInfo } from '../lib/api';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { receiverName, updateSettings, useSettings, type Settings } from '../lib/settings';
-import { Modal } from './Modal';
-import { Nyu } from './nyu/Nyu';
-import { Toggle } from './Toggle';
 
 export type SettingsSection = 'general' | 'airplay' | 'android' | 'about';
 
@@ -21,7 +29,7 @@ type Props = {
   info: AppInfo | null;
 };
 
-/** One setting: a label, an optional explanation and its control. */
+/** One setting: a label, an optional explanation and its control, tied together for screen readers. */
 function Row({
   label,
   description,
@@ -29,19 +37,16 @@ function Row({
 }: {
   label: string;
   description?: ReactNode;
-  children: ReactNode;
+  children: ReactNode | ((ids: { id: string; describedBy?: string }) => ReactNode);
 }) {
   return (
-    <div className="setting-row">
-      <div className="setting-text">
-        <p className="setting-label">{label}</p>
-        {description && <p className="setting-description">{description}</p>}
-      </div>
-      <div className="setting-control">{children}</div>
-    </div>
+    <SettingRow label={label} description={description}>
+      {children}
+    </SettingRow>
   );
 }
 
+/** The package's Segmented with this file's [value, text] pairs. */
 function Segmented<T extends string | number>({
   label,
   value,
@@ -54,18 +59,12 @@ function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
-      {options.map(([option, text]) => (
-        <button
-          key={String(option)}
-          role="radio"
-          aria-checked={value === option}
-          onClick={() => onChange(option)}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
+    <UwuSegmented
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={options.map(([option, text]) => ({ value: option, label: text }))}
+    />
   );
 }
 
@@ -96,7 +95,17 @@ function General({ settings }: { settings: Settings }) {
           onChange={(theme) => updateSettings({ theme })}
         />
       </Row>
-      <Row label={t('Animationen')} description={t('Nyu blinzelt und wackelt mit den Ohren.')}>
+      <Row label={t('Akzentfarbe')}>
+        <AccentPicker
+          label={t('Akzentfarbe')}
+          value={settings.accent}
+          onChange={(accent) => updateSettings({ accent })}
+        />
+      </Row>
+      <Row
+        label={t('Animationen')}
+        description={t('Übergänge, das Aufdecken beim Start und Nyus Hüpfer.')}
+      >
         <Segmented
           label={t('Animationen')}
           value={settings.motion}
@@ -129,7 +138,7 @@ function General({ settings }: { settings: Settings }) {
         label={t('Neue Streams sofort zeigen')}
         description={t('Beginnt ein Gerät zu spiegeln, wechselt UwUMirror gleich zu seinem Tab.')}
       >
-        <Toggle
+        <Switch
           checked={settings.showNewStreams}
           onChange={(showNewStreams) => updateSettings({ showNewStreams })}
           label={t('Neue Streams sofort zeigen')}
@@ -139,7 +148,7 @@ function General({ settings }: { settings: Settings }) {
         label={t('Neue Streams im Vollbild')}
         description={t('Praktisch, wenn dieser Computer am Fernseher oder Beamer hängt.')}
       >
-        <Toggle
+        <Switch
           checked={settings.fullscreenNewStreams}
           disabled={!settings.showNewStreams}
           onChange={(fullscreenNewStreams) => updateSettings({ fullscreenNewStreams })}
@@ -152,7 +161,7 @@ function General({ settings }: { settings: Settings }) {
           'Schreibt jeden Schritt mit. Hilft, wenn etwas nicht klappt und du einen Fehler melden willst.',
         )}
       >
-        <Toggle
+        <Switch
           checked={settings.detailedLog}
           onChange={(detailedLog) => updateSettings({ detailedLog })}
           label={t('Ausführliches Protokoll')}
@@ -164,13 +173,15 @@ function General({ settings }: { settings: Settings }) {
           'uwumirror.log, und vom Start davor uwumirror.old.log. Es bleibt auf diesem Computer.',
         )}
       >
-        <button
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() =>
             void api.openLogFolder().catch((error) => console.warn('log folder', error))
           }
         >
           {t('Ordner öffnen')}
-        </button>
+        </Button>
       </Row>
     </>
   );
@@ -184,7 +195,7 @@ function Airplay({ settings, computer }: { settings: Settings; computer: string 
         label={t('AirPlay-Empfang')}
         description={t('Solange er an ist, darf jedes Gerät in deinem Netzwerk hierher spiegeln.')}
       >
-        <Toggle
+        <Switch
           checked={settings.airplayEnabled}
           onChange={(airplayEnabled) => updateSettings({ airplayEnabled })}
           label={t('AirPlay-Empfang')}
@@ -195,14 +206,14 @@ function Airplay({ settings, computer }: { settings: Settings; computer: string 
         description={t('So heißt dieser Computer in der Liste auf dem iPhone.')}
       >
         <form
-          className="inline-form"
           onSubmit={(event) => {
             event.preventDefault();
             updateSettings({ receiverName: name });
           }}
         >
-          <input
-            className="input"
+          <TextInput
+            aria-label={t('Name')}
+            className="w-60"
             value={name}
             maxLength={60}
             placeholder={receiverName({ ...settings, receiverName: '' }, computer)}
@@ -244,7 +255,7 @@ function Airplay({ settings, computer }: { settings: Settings; computer: string 
         label={t('Ton')}
         description={t('Spielt den Ton des Geräts hier ab. Beim Spiegeln braucht das FFmpeg.')}
       >
-        <Toggle
+        <Switch
           checked={settings.airplayAudio}
           onChange={(airplayAudio) => updateSettings({ airplayAudio })}
           label={t('Ton')}
@@ -315,7 +326,7 @@ function Android({ settings }: { settings: Settings }) {
         label={t('Ton')}
         description={t('Ab Android 11. Der Ton spielt dann hier statt auf dem Handy.')}
       >
-        <Toggle
+        <Switch
           checked={settings.androidAudio}
           onChange={(androidAudio) => updateSettings({ androidAudio })}
           label={t('Ton')}
@@ -330,8 +341,10 @@ function Android({ settings }: { settings: Settings }) {
         }
       >
         {adb?.canDownload && (
-          <button
-            disabled={downloading}
+          <Button
+            variant="secondary"
+            size="sm"
+            busy={downloading}
             onClick={() => {
               setDownloading(true);
               setResult(null);
@@ -346,11 +359,14 @@ function Android({ settings }: { settings: Settings }) {
             }}
           >
             {downloading ? t('Lädt…') : adb.own ? t('Neu laden') : t('Von Google laden')}
-          </button>
+          </Button>
         )}
       </Row>
       {result && (
-        <p className="setting-result" data-tone={result.error ? 'error' : undefined}>
+        <p
+          className={result.error ? 'pb-2 text-meta text-danger-ink' : 'pb-2 text-meta text-muted'}
+          role={result.error ? 'alert' : 'status'}
+        >
           {result.text}
         </p>
       )}
@@ -359,14 +375,14 @@ function Android({ settings }: { settings: Settings }) {
         description={t('Pfad zu einem bestimmten adb. Leer lassen, damit UwUMirror selbst sucht.')}
       >
         <form
-          className="inline-form"
           onSubmit={(event) => {
             event.preventDefault();
             updateSettings({ adbPath: path.trim() });
           }}
         >
-          <input
-            className="input"
+          <TextInput
+            aria-label={t('Eigenes adb')}
+            className="w-60"
             value={path}
             spellCheck={false}
             placeholder={t('automatisch')}
@@ -381,28 +397,28 @@ function Android({ settings }: { settings: Settings }) {
 
 function About({ info }: { info: AppInfo | null }) {
   const link = (url: string, text: string) => (
-    <button className="link-button" onClick={() => void api.openLink(url)}>
+    <Button variant="secondary" size="sm" onClick={() => void api.openLink(url)}>
       {text}
-    </button>
+    </Button>
   );
   return (
-    <div className="about">
-      <Nyu size={96} />
-      <p className="about-name">
-        <span>UwU</span>Mirror
+    <div className="grid justify-items-center gap-2 py-4 text-center">
+      <NyuScene name="about" className="h-32 w-auto" />
+      <p className="text-title font-extrabold tracking-[-0.02em]">
+        <span className="text-brand-pink-solid">UwU</span>Mirror
       </p>
-      <p className="about-version">{info?.version ?? ''}</p>
-      <p className="about-text">
+      <p className="text-meta text-muted tabular-nums">{info?.version ?? ''}</p>
+      <p className="max-w-[440px] leading-reading text-muted">
         {t(
           'Spiegelt iPhones, iPads, Macs und Android-Handys auf deinen Computer. Im eigenen Netzwerk, ohne Cloud, ohne Konto, ohne Telemetrie.',
         )}
       </p>
-      <div className="about-actions">
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
         {link('https://github.com/MinifyX/UwUMirror', t('Projektseite'))}
         {link('https://github.com/MinifyX/UwUMirror/releases', t('Neue Versionen'))}
       </div>
-      <details className="about-notice">
-        <summary>{t('Lizenzen und Dank')}</summary>
+      <details className="uwu-disclosure mt-3 grid max-w-[520px] gap-2 text-left text-meta leading-reading text-muted [&>p]:mt-2">
+        <summary className="font-semibold text-ink">{t('Lizenzen und Dank')}</summary>
         <p>{t('UwUMirror ist freie Software unter der GNU AGPL v3.0.')}</p>
         <p>
           {t(
@@ -437,29 +453,29 @@ export function SettingsDialog({ onClose, computer, info }: Props) {
   const settings = useSettings();
   const [section, setSection] = useState<SettingsSection>('general');
   return (
-    <Modal title={t('Einstellungen')} size="wide" onCancel={onClose}>
-      <button className="icon-button settings-close" onClick={onClose} aria-label={t('Schließen')}>
-        ×
-      </button>
-      <div className="settings">
-        <nav className="settings-nav" aria-label={t('Bereiche')}>
+    <Dialog open title={t('Einstellungen')} width="lg" fixedHeight onClose={onClose}>
+      <div className="grid min-h-0 grid-cols-[170px_minmax(0,1fr)] gap-6 px-6 pb-6">
+        <nav className="relative isolate flex flex-col gap-0.5" aria-label={t('Bereiche')}>
           {SECTIONS.map((item) => (
             <button
               key={item.id}
+              type="button"
               aria-current={section === item.id ? 'page' : undefined}
               onClick={() => setSection(item.id)}
+              className="min-h-9 rounded-control px-3 py-2 text-left text-body text-muted hover:bg-elevated aria-[current=page]:bg-accent-tint aria-[current=page]:font-semibold aria-[current=page]:text-accent-ink"
             >
               {t(item.label)}
             </button>
           ))}
+          <NavIndicator />
         </nav>
-        <div className="settings-content">
+        <div className="min-w-0">
           {section === 'general' && <General settings={settings} />}
           {section === 'airplay' && <Airplay settings={settings} computer={computer} />}
           {section === 'android' && <Android settings={settings} />}
           {section === 'about' && <About info={info} />}
         </div>
       </div>
-    </Modal>
+    </Dialog>
   );
 }

@@ -10,7 +10,7 @@
   "Hell": "Light",
   "Dunkel": "Dark",
   "Animationen": "Animations",
-  "Nyu blinzelt und wackelt mit den Ohren.": "Nyu blinks and twitches her ears.",
+  "Übergänge, das Aufdecken beim Start und Nyus Hüpfer.": "Transitions, the reveal at start and Nyu's hops.",
   "An": "On",
   "Aus": "Off",
   "Neue Streams sofort zeigen": "Show new streams right away",
@@ -56,5 +56,6 @@
   "Schreibt jeden Schritt mit. Hilft, wenn etwas nicht klappt und du einen Fehler melden willst.": "Writes down every step. Helps when something doesn't work and you want to report it.",
   "Protokoll": "Log",
   "uwumirror.log, und vom Start davor uwumirror.old.log. Es bleibt auf diesem Computer.": "uwumirror.log, and uwumirror.old.log from the start before. It stays on this computer.",
-  "Ordner öffnen": "Open folder"
+  "Ordner öffnen": "Open folder",
+  "Akzentfarbe": "Accent colour"
 }

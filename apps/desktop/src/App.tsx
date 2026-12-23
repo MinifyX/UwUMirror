@@ -1,5 +1,18 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  detectPlatform,
+  Icon,
+  ICONS,
+  revealFrom,
+  TitleBar,
+  TitleBarAction,
+  Toaster,
+  UwuLabels,
+  withShortcut,
+  Wordmark,
+} from '@uwusuite/design';
+import { useTauriWindow } from '@uwusuite/design/tauri';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorText, type AirplayStatus, type AppInfo, type Device } from './lib/api';
 import { t, useLanguage } from './lib/i18n';
 import {
@@ -9,20 +22,26 @@ import {
   updateSettings,
   useSettings,
 } from './lib/settings';
-import { revealFrom } from './lib/motion';
 import { onStreamEnded, onStreamStarted, startStreams, useStreams } from './lib/streams';
 import { Home } from './components/Home';
 import { SettingsDialog } from './components/SettingsDialog';
 import { StreamView } from './components/StreamView';
 import { TabBar } from './components/TabBar';
-import { TitleBar } from './components/TitleBar';
-import { showToast, Toasts } from './components/Toasts';
+import { toasts } from './lib/toasts';
+import symbol from '../../../brand/uwumirror-symbol.svg';
 
 /** StrictMode runs effects twice; the reveal plays once per start. */
 let revealed = false;
 
+/** Shows a short note; errors stay until they are closed (the package's toast rules). */
+function showToast(text: string, tone: 'info' | 'error' = 'info') {
+  toasts.show(text, { tone });
+}
+
 export function App() {
-  useLanguage();
+  const lang = useLanguage();
+  const controls = useTauriWindow();
+  const os = useMemo(() => detectPlatform(), []);
   const settings = useSettings();
   const streams = useStreams();
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -35,16 +54,11 @@ export function App() {
   activeRef.current = activeId;
   const backgroundRef = useRef<HTMLDivElement>(null);
 
-  // Cold start: the window opens in a circle from Nyu in the title bar, once.
+  // Cold start: the window opens in a circle from the wordmark in the title bar, once.
   useEffect(() => {
     if (!revealed && backgroundRef.current) revealFrom(backgroundRef.current);
     revealed = true;
   }, []);
-
-  // Behind an open dialog the window can't be clicked or tabbed into.
-  useEffect(() => {
-    if (backgroundRef.current) backgroundRef.current.inert = settingsOpen;
-  }, [settingsOpen]);
 
   const name = receiverName(settings, computer);
 
@@ -202,38 +216,55 @@ export function App() {
   };
 
   return (
-    <div className="shell" data-fullscreen={fullscreen && !!active}>
-      <div className="background" ref={backgroundRef}>
-        <TitleBar onSettings={() => setSettingsOpen(true)} />
-        <TabBar streams={streams} activeId={activeId} onSelect={setActiveId} onStop={stop} />
-        <main className="main">
-          {active ? (
-            <StreamView
-              key={active.id}
-              stream={active}
-              fullscreen={fullscreen}
-              onToggleFullscreen={() => setWindowFullscreen(!fullscreen)}
-              onStop={() => stop(active.id)}
-            />
-          ) : (
-            <Home
-              streams={streams}
-              receiverName={name}
-              airplay={airplay}
-              ffmpeg={info === null ? undefined : info.ffmpeg}
-              onAirplayToggle={(airplayEnabled) => updateSettings({ airplayEnabled })}
-              onRecheckFfmpeg={recheckFfmpeg}
-              onShow={setActiveId}
-              onStop={stop}
-              onMirror={mirror}
-            />
-          )}
-        </main>
+    <UwuLabels labels={lang}>
+      <div className="shell" data-fullscreen={fullscreen && !!active}>
+        <div className="background" ref={backgroundRef}>
+          <TitleBar
+            controls={controls}
+            brand={
+              <span data-uwu-reveal-origin>
+                <Wordmark product="Mirror" icon={<img src={symbol} alt="" />} />
+              </span>
+            }
+            actions={
+              <TitleBarAction
+                label={withShortcut(t('Einstellungen'), 'CmdOrCtrl+,', os, lang)}
+                onClick={() => setSettingsOpen(true)}
+              >
+                <Icon icon={ICONS.settings} size="md" />
+              </TitleBarAction>
+            }
+          />
+          <TabBar streams={streams} activeId={activeId} onSelect={setActiveId} onStop={stop} />
+          <main className="main">
+            {active ? (
+              <StreamView
+                key={active.id}
+                stream={active}
+                fullscreen={fullscreen}
+                onToggleFullscreen={() => setWindowFullscreen(!fullscreen)}
+                onStop={() => stop(active.id)}
+              />
+            ) : (
+              <Home
+                streams={streams}
+                receiverName={name}
+                airplay={airplay}
+                ffmpeg={info === null ? undefined : info.ffmpeg}
+                onAirplayToggle={(airplayEnabled) => updateSettings({ airplayEnabled })}
+                onRecheckFfmpeg={recheckFfmpeg}
+                onShow={setActiveId}
+                onStop={stop}
+                onMirror={mirror}
+              />
+            )}
+          </main>
+        </div>
+        {settingsOpen && (
+          <SettingsDialog onClose={() => setSettingsOpen(false)} computer={computer} info={info} />
+        )}
+        <Toaster store={toasts} />
       </div>
-      {settingsOpen && (
-        <SettingsDialog onClose={() => setSettingsOpen(false)} computer={computer} info={info} />
-      )}
-      <Toasts />
-    </div>
+    </UwuLabels>
   );
 }

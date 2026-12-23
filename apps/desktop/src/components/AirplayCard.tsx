@@ -1,9 +1,8 @@
+import { Button, Card, Hint, Icon, ICONS, StatusLine, Switch } from '@uwusuite/design';
 import { useState } from 'react';
 import type { AirplayStatus } from '../lib/api';
 import { t, useLanguage } from '../lib/i18n';
 import { platform } from '../lib/platform';
-import { Icon } from './Icon';
-import { Toggle } from './Toggle';
 
 type Props = {
   enabled: boolean;
@@ -39,26 +38,29 @@ export function AirplayCard({ enabled, name, status, ffmpeg, onToggle, onRecheck
   const state = !enabled ? 'off' : status?.error ? 'error' : running ? 'online' : 'starting';
 
   return (
-    <section className="card" aria-labelledby="airplay-title">
-      <header className="card-head">
-        <span className="card-icon" aria-hidden>
-          <Icon name="cast" size={20} />
-        </span>
-        <div className="card-heading">
-          <h2 id="airplay-title">{t('iPhone, iPad & Mac')}</h2>
-          <p className="card-sub">AirPlay</p>
-        </div>
-        <Toggle checked={enabled} onChange={onToggle} label={t('AirPlay-Empfang')} />
-      </header>
-
-      <p className="status-line" data-state={state}>
-        <i className="dot" aria-hidden />
+    <Card
+      title={t('iPhone, iPad & Mac')}
+      subtitle="AirPlay"
+      icon={ICONS.cast}
+      aside={<Switch checked={enabled} onChange={onToggle} label={t('AirPlay-Empfang')} />}
+    >
+      <StatusLine
+        state={
+          state === 'off'
+            ? 'offline'
+            : state === 'error'
+              ? 'error'
+              : state === 'online'
+                ? 'online'
+                : 'connecting'
+        }
+      >
         {state === 'off' && t('Aus – iPhones sehen UwUMirror gerade nicht.')}
         {state === 'starting' && t('Startet…')}
         {state === 'online' && t('Empfangsbereit als „{name}“', { name })}
         {state === 'error' &&
           t('AirPlay konnte nicht starten: {error}', { error: status?.error ?? '' })}
-      </p>
+      </StatusLine>
 
       {enabled && (
         <ol className="steps">
@@ -69,38 +71,39 @@ export function AirplayCard({ enabled, name, status, ffmpeg, onToggle, onRecheck
       )}
 
       {enabled && ffmpeg === null && (
-        <div className="hint" data-tone="warning">
-          <Icon name="volumeOff" size={16} />
-          <div>
-            <p className="hint-title">{t('Kein Ton beim Spiegeln')}</p>
+        <Hint tone="warning" className="flex gap-2.5">
+          <Icon icon={ICONS.soundOff} className="mt-0.5 shrink-0" />
+          <div className="grid justify-items-start gap-1.5">
+            <p className="font-bold">{t('Kein Ton beim Spiegeln')}</p>
             <p>
               {t(
                 'iPhones schicken ihren Ton als AAC-ELD, und den dekodiert UwUMirror mit FFmpeg vom System.',
               )}{' '}
               {ffmpegHint()}
             </p>
-            <button
-              className="link-button"
-              disabled={checking}
+            <Button
+              variant="secondary"
+              size="sm"
+              busy={checking}
               onClick={() => {
                 setChecking(true);
                 void onRecheckFfmpeg().finally(() => setChecking(false));
               }}
             >
               {checking ? t('Sucht…') : t('Erneut nach FFmpeg suchen')}
-            </button>
+            </Button>
           </div>
-        </div>
+        </Hint>
       )}
 
       {running && (
-        <p className="card-foot">
+        <p className="text-caption leading-reading text-muted">
           {t(
             'Taucht UwUMirror nicht auf? Die Firewall muss eingehende Verbindungen erlauben (TCP {port} und mDNS, UDP 5353).',
             { port: status?.port ?? 7000 },
           )}
         </p>
       )}
-    </section>
+    </Card>
   );
 }
