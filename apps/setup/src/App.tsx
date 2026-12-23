@@ -1,14 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type Info, type Options } from './api';
-import {
-  DoneScene,
-  ErrorScene,
-  GoodbyeScene,
-  PuzzledScene,
-  WelcomeScene,
-  WorkingScene,
-} from './scenes';
+import { DoneScene, GoodbyeScene, PuzzledScene, WelcomeScene, WorkingScene } from './scenes';
 import { pling } from './sound';
 import { fill, texts as t } from './texts';
 
@@ -68,8 +61,8 @@ function Button({
       className={clsx(
         'h-11 rounded-full px-6 text-[15px] font-extrabold transition active:scale-[0.97] disabled:opacity-50',
         variant === 'primary'
-          ? 'bg-pink-solid hover:bg-pink-solid-hover text-white shadow-[0_10px_22px_-10px_rgb(225_29_116/0.8)]'
-          : 'text-plum-soft hover:text-plum hover:bg-white/70',
+          ? 'bg-accent-solid hover:bg-accent-solid-hover text-on-accent shadow-[0_10px_22px_-10px_rgb(225_29_116/0.8)]'
+          : 'text-plum-soft hover:text-plum hover:bg-surface/70',
       )}
     >
       {children}
@@ -103,12 +96,12 @@ function Switch({
       <span
         className={clsx(
           'relative h-6 w-10 shrink-0 rounded-full transition-colors',
-          checked ? 'bg-pink-solid' : 'bg-[#ecd9e3]',
+          checked ? 'bg-accent-solid' : 'bg-[var(--uwu-control)]',
         )}
       >
         <span
           className={clsx(
-            'absolute top-1 size-4 rounded-full bg-white shadow transition-transform',
+            'absolute top-1 size-4 rounded-full bg-surface shadow transition-transform',
             checked ? 'translate-x-5' : 'translate-x-1',
           )}
         />
@@ -129,7 +122,7 @@ function Window({
   onToggleSound: () => void;
 }) {
   const control =
-    'grid size-8 place-items-center rounded-full text-plum-soft hover:bg-white/80 hover:text-plum';
+    'grid size-8 place-items-center rounded-full text-plum-soft hover:bg-surface/80 hover:text-plum';
   return (
     <div className="setup-sparkles flex h-full flex-col">
       <header data-tauri-drag-region className="flex h-11 shrink-0 items-center gap-1 px-2">
@@ -137,7 +130,7 @@ function Window({
           data-tauri-drag-region
           className="mr-auto pl-3 text-[14px] font-extrabold tracking-tight"
         >
-          <span className="text-pink">UwU</span>Mirror
+          <span className="text-accent">UwU</span>Mirror
         </span>
         <button
           type="button"
@@ -157,7 +150,7 @@ function Window({
         </button>
         <button
           type="button"
-          className={clsx(control, 'hover:bg-pink-solid! hover:text-white!')}
+          className={clsx(control, 'hover:bg-accent-solid! hover:text-on-accent!')}
           disabled={busy}
           onClick={() => void api.finish()}
           aria-label={t.close}
@@ -176,21 +169,23 @@ function Stage({
   body,
   compact,
 }: {
-  scene: ReactNode;
+  scene?: ReactNode;
   title: string;
   body?: string;
   compact?: boolean;
 }) {
   return (
     <div className="setup-fade flex w-full flex-col items-center">
-      <div
-        className={clsx(
-          'pt-1 transition-[width] duration-300',
-          compact ? 'w-[168px]' : 'w-[272px]',
-        )}
-      >
-        {scene}
-      </div>
+      {scene && (
+        <div
+          className={clsx(
+            'flex justify-center pt-1 transition-[height] duration-300',
+            compact ? 'h-24' : 'h-40',
+          )}
+        >
+          {scene}
+        </div>
+      )}
       <h1 className="pt-3 text-center text-[24px] leading-tight font-extrabold tracking-tight">
         {title}
       </h1>
@@ -338,7 +333,7 @@ export function App() {
         {showOptions && (
           <div className="setup-card setup-fade mt-1 w-full rounded-[22px] p-3">
             <div className="flex items-center gap-2 px-2 pb-1">
-              <Icon path={ICONS.folder} className="text-pink size-4 shrink-0" />
+              <Icon path={ICONS.folder} className="text-accent size-4 shrink-0" />
               <span className="min-w-0 flex-1">
                 <span className="text-plum-soft block text-[12px] font-bold">{t.folder}</span>
                 <span className="block truncate text-[13px] font-semibold" title={options.dir}>
@@ -347,7 +342,7 @@ export function App() {
               </span>
               <button
                 type="button"
-                className="hover:bg-blush text-pink-solid shrink-0 rounded-full px-3 py-1 text-[12.5px] font-bold"
+                className="hover:bg-blush text-accent-solid shrink-0 rounded-full px-3 py-1 text-[12.5px] font-bold"
                 onClick={async () => {
                   const dir = await api.pickFolder(options.dir);
                   if (dir) setOptions({ ...options, dir });
@@ -432,7 +427,7 @@ export function App() {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="h-4 overflow-hidden rounded-full bg-white/80 p-[3px] shadow-[inset_0_1px_3px_rgb(75_29_63/0.12)]"
+            className="h-4 overflow-hidden rounded-full bg-surface/80 p-[3px] shadow-[inset_0_1px_3px_rgb(75_29_63/0.12)]"
           >
             <div
               className="setup-bar h-full rounded-full"
@@ -455,13 +450,13 @@ export function App() {
       <>
         <Stage scene={<DoneScene />} title={t.doneTitle} body={t.doneBody} />
         <div className="setup-card setup-fade mt-4 w-full rounded-[22px] px-4 py-3">
-          <p className="text-pink-solid pb-1 text-[12px] font-extrabold tracking-wide uppercase">
+          <p className="text-accent-solid pb-1 text-[12px] font-extrabold tracking-wide uppercase">
             {t.tipsTitle}
           </p>
           <ul className="flex flex-col gap-1.5">
             {t.tips.map((tip) => (
               <li key={tip} className="flex gap-2 text-[13px] leading-snug">
-                <Icon path={ICONS.check} className="text-pink mt-0.5 size-3.5 shrink-0" />
+                <Icon path={ICONS.check} className="text-accent mt-0.5 size-3.5 shrink-0" />
                 {tip}
               </li>
             ))}
@@ -488,8 +483,8 @@ export function App() {
   if (screen === 'error') {
     return shell(
       <>
-        <Stage scene={<ErrorScene />} title={t.errorTitle} />
-        <p className="text-plum-soft mt-3 w-full rounded-2xl bg-white/80 px-4 py-3 text-center text-[12.5px] break-words select-text">
+        <Stage title={t.errorTitle} />
+        <p className="text-plum-soft mt-3 w-full rounded-2xl bg-surface/80 px-4 py-3 text-center text-[12.5px] break-words select-text">
           {error}
         </p>
         <div className="flex items-center gap-2 pt-5">

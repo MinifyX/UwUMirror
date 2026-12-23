@@ -9,7 +9,7 @@ import {
   Switch,
   TextInput,
 } from '@uwusuite/design';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { api, errorText, type AdbStatus, type AppInfo } from '../lib/api';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { receiverName, updateSettings, useSettings, type Settings } from '../lib/settings';
@@ -29,31 +29,16 @@ type Props = {
   info: AppInfo | null;
 };
 
-/** One setting: a label, an optional explanation and its control, tied together for screen readers. */
-function Row({
-  label,
-  description,
-  children,
-}: {
-  label: string;
-  description?: ReactNode;
-  children: ReactNode | ((ids: { id: string; describedBy?: string }) => ReactNode);
-}) {
-  return (
-    <SettingRow label={label} description={description}>
-      {children}
-    </SettingRow>
-  );
-}
-
 /** The package's Segmented with this file's [value, text] pairs. */
 function Segmented<T extends string | number>({
   label,
   value,
   options,
   onChange,
+  describedBy,
 }: {
   label: string;
+  describedBy?: string;
   value: T;
   options: readonly (readonly [T, string])[];
   onChange: (value: T) => void;
@@ -61,6 +46,7 @@ function Segmented<T extends string | number>({
   return (
     <UwuSegmented
       label={label}
+      describedBy={describedBy}
       value={value}
       onChange={onChange}
       options={options.map(([option, text]) => ({ value: option, label: text }))}
@@ -71,7 +57,7 @@ function Segmented<T extends string | number>({
 function General({ settings }: { settings: Settings }) {
   return (
     <>
-      <Row label={t('Sprache')}>
+      <SettingRow label={t('Sprache')}>
         <Segmented
           label={t('Sprache')}
           value={settings.language}
@@ -82,8 +68,8 @@ function General({ settings }: { settings: Settings }) {
           ]}
           onChange={(language) => updateSettings({ language })}
         />
-      </Row>
-      <Row label={t('Farbschema')}>
+      </SettingRow>
+      <SettingRow label={t('Farbschema')}>
         <Segmented
           label={t('Farbschema')}
           value={settings.theme}
@@ -94,80 +80,95 @@ function General({ settings }: { settings: Settings }) {
           ]}
           onChange={(theme) => updateSettings({ theme })}
         />
-      </Row>
-      <Row label={t('Akzentfarbe')}>
+      </SettingRow>
+      <SettingRow label={t('Akzentfarbe')}>
         <AccentPicker
           label={t('Akzentfarbe')}
           value={settings.accent}
           onChange={(accent) => updateSettings({ accent })}
         />
-      </Row>
-      <Row
+      </SettingRow>
+      <SettingRow
         label={t('Animationen')}
         description={t('Übergänge, das Aufdecken beim Start und Nyus Hüpfer.')}
       >
-        <Segmented
-          label={t('Animationen')}
-          value={settings.motion}
-          options={[
-            ['system', t('System')],
-            ['on', t('An')],
-            ['off', t('Aus')],
-          ]}
-          onChange={(motion) => updateSettings({ motion })}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Segmented
+            describedBy={describedBy}
+            label={t('Animationen')}
+            value={settings.motion}
+            options={[
+              ['system', t('System')],
+              ['on', t('An')],
+              ['off', t('Aus')],
+            ]}
+            onChange={(motion) => updateSettings({ motion })}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Video-Decoder')}
         description={t(
           'Automatisch nimmt WebCodecs, wo es geht. Zeigt ein Stream kein Bild, hilft vielleicht der andere Weg. Gilt ab dem nächsten Stream.',
         )}
       >
-        <Segmented
-          label={t('Video-Decoder')}
-          value={settings.decoder}
-          options={[
-            ['auto', t('Automatisch')],
-            ['webcodecs', 'WebCodecs'],
-            ['mediasource', 'Media Source'],
-          ]}
-          onChange={(decoder) => updateSettings({ decoder })}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Segmented
+            describedBy={describedBy}
+            label={t('Video-Decoder')}
+            value={settings.decoder}
+            options={[
+              ['auto', t('Automatisch')],
+              ['webcodecs', 'WebCodecs'],
+              ['mediasource', 'Media Source'],
+            ]}
+            onChange={(decoder) => updateSettings({ decoder })}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Neue Streams sofort zeigen')}
         description={t('Beginnt ein Gerät zu spiegeln, wechselt UwUMirror gleich zu seinem Tab.')}
       >
-        <Switch
-          checked={settings.showNewStreams}
-          onChange={(showNewStreams) => updateSettings({ showNewStreams })}
-          label={t('Neue Streams sofort zeigen')}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.showNewStreams}
+            onChange={(showNewStreams) => updateSettings({ showNewStreams })}
+            label={t('Neue Streams sofort zeigen')}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Neue Streams im Vollbild')}
         description={t('Praktisch, wenn dieser Computer am Fernseher oder Beamer hängt.')}
       >
-        <Switch
-          checked={settings.fullscreenNewStreams}
-          disabled={!settings.showNewStreams}
-          onChange={(fullscreenNewStreams) => updateSettings({ fullscreenNewStreams })}
-          label={t('Neue Streams im Vollbild')}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.fullscreenNewStreams}
+            disabled={!settings.showNewStreams}
+            onChange={(fullscreenNewStreams) => updateSettings({ fullscreenNewStreams })}
+            label={t('Neue Streams im Vollbild')}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Ausführliches Protokoll')}
         description={t(
           'Schreibt jeden Schritt mit. Hilft, wenn etwas nicht klappt und du einen Fehler melden willst.',
         )}
       >
-        <Switch
-          checked={settings.detailedLog}
-          onChange={(detailedLog) => updateSettings({ detailedLog })}
-          label={t('Ausführliches Protokoll')}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.detailedLog}
+            onChange={(detailedLog) => updateSettings({ detailedLog })}
+            label={t('Ausführliches Protokoll')}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Protokoll')}
         description={t(
           'uwumirror.log, und vom Start davor uwumirror.old.log. Es bleibt auf diesem Computer.',
@@ -182,7 +183,7 @@ function General({ settings }: { settings: Settings }) {
         >
           {t('Ordner öffnen')}
         </Button>
-      </Row>
+      </SettingRow>
     </>
   );
 }
@@ -191,56 +192,65 @@ function Airplay({ settings, computer }: { settings: Settings; computer: string 
   const [name, setName] = useState(settings.receiverName);
   return (
     <>
-      <Row
+      <SettingRow
         label={t('AirPlay-Empfang')}
         description={t('Solange er an ist, darf jedes Gerät in deinem Netzwerk hierher spiegeln.')}
       >
-        <Switch
-          checked={settings.airplayEnabled}
-          onChange={(airplayEnabled) => updateSettings({ airplayEnabled })}
-          label={t('AirPlay-Empfang')}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.airplayEnabled}
+            onChange={(airplayEnabled) => updateSettings({ airplayEnabled })}
+            label={t('AirPlay-Empfang')}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Name')}
         description={t('So heißt dieser Computer in der Liste auf dem iPhone.')}
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            updateSettings({ receiverName: name });
-          }}
-        >
-          <TextInput
-            aria-label={t('Name')}
-            className="w-60"
-            value={name}
-            maxLength={60}
-            placeholder={receiverName({ ...settings, receiverName: '' }, computer)}
-            onChange={(event) => setName(event.target.value)}
-            onBlur={() => updateSettings({ receiverName: name })}
-          />
-        </form>
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateSettings({ receiverName: name });
+            }}
+          >
+            <TextInput
+              aria-describedby={describedBy}
+              aria-label={t('Name')}
+              className="w-60"
+              value={name}
+              maxLength={60}
+              placeholder={receiverName({ ...settings, receiverName: '' }, computer)}
+              onChange={(event) => setName(event.target.value)}
+              onBlur={() => updateSettings({ receiverName: name })}
+            />
+          </form>
+        )}
+      </SettingRow>
+      <SettingRow
         label={t('Auflösung')}
         description={t(
           'Die Größe, um die UwUMirror bittet. Das Gerät schickt höchstens seine eigene.',
         )}
       >
-        <Segmented
-          label={t('Auflösung')}
-          value={settings.airplayResolution}
-          options={[
-            ['720p', '720p'],
-            ['1080p', '1080p'],
-            ['1440p', '1440p'],
-            ['2160p', '4K'],
-          ]}
-          onChange={(airplayResolution) => updateSettings({ airplayResolution })}
-        />
-      </Row>
-      <Row label={t('Bilder pro Sekunde')}>
+        {({ describedBy }) => (
+          <Segmented
+            describedBy={describedBy}
+            label={t('Auflösung')}
+            value={settings.airplayResolution}
+            options={[
+              ['720p', '720p'],
+              ['1080p', '1080p'],
+              ['1440p', '1440p'],
+              ['2160p', '4K'],
+            ]}
+            onChange={(airplayResolution) => updateSettings({ airplayResolution })}
+          />
+        )}
+      </SettingRow>
+      <SettingRow label={t('Bilder pro Sekunde')}>
         <Segmented
           label={t('Bilder pro Sekunde')}
           value={settings.airplayFps}
@@ -250,17 +260,20 @@ function Airplay({ settings, computer }: { settings: Settings; computer: string 
           ]}
           onChange={(airplayFps) => updateSettings({ airplayFps })}
         />
-      </Row>
-      <Row
+      </SettingRow>
+      <SettingRow
         label={t('Ton')}
         description={t('Spielt den Ton des Geräts hier ab. Beim Spiegeln braucht das FFmpeg.')}
       >
-        <Switch
-          checked={settings.airplayAudio}
-          onChange={(airplayAudio) => updateSettings({ airplayAudio })}
-          label={t('Ton')}
-        />
-      </Row>
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.airplayAudio}
+            onChange={(airplayAudio) => updateSettings({ airplayAudio })}
+            label={t('Ton')}
+          />
+        )}
+      </SettingRow>
     </>
   );
 }
@@ -282,36 +295,45 @@ function Android({ settings }: { settings: Settings }) {
 
   return (
     <>
-      <Row
+      <SettingRow
         label={t('Größe')}
         description={t('Die längere Seite des Bildes. Kleiner ist flüssiger im WLAN.')}
       >
-        <Segmented
-          label={t('Größe')}
-          value={settings.androidMaxSize}
-          options={[
-            [1280, '1280'],
-            [1920, '1920'],
-            [2560, '2560'],
-            [0, t('Original')],
-          ]}
-          onChange={(androidMaxSize) => updateSettings({ androidMaxSize })}
-        />
-      </Row>
-      <Row label={t('Bitrate')} description={t('Mehr sieht schärfer aus und braucht mehr WLAN.')}>
-        <Segmented
-          label={t('Bitrate')}
-          value={settings.androidBitRate}
-          options={[
-            [4, '4 Mbit/s'],
-            [8, '8'],
-            [16, '16'],
-            [24, '24'],
-          ]}
-          onChange={(androidBitRate) => updateSettings({ androidBitRate })}
-        />
-      </Row>
-      <Row label={t('Bilder pro Sekunde')}>
+        {({ describedBy }) => (
+          <Segmented
+            describedBy={describedBy}
+            label={t('Größe')}
+            value={settings.androidMaxSize}
+            options={[
+              [1280, '1280'],
+              [1920, '1920'],
+              [2560, '2560'],
+              [0, t('Original')],
+            ]}
+            onChange={(androidMaxSize) => updateSettings({ androidMaxSize })}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
+        label={t('Bitrate')}
+        description={t('Mehr sieht schärfer aus und braucht mehr WLAN.')}
+      >
+        {({ describedBy }) => (
+          <Segmented
+            describedBy={describedBy}
+            label={t('Bitrate')}
+            value={settings.androidBitRate}
+            options={[
+              [4, '4 Mbit/s'],
+              [8, '8'],
+              [16, '16'],
+              [24, '24'],
+            ]}
+            onChange={(androidBitRate) => updateSettings({ androidBitRate })}
+          />
+        )}
+      </SettingRow>
+      <SettingRow label={t('Bilder pro Sekunde')}>
         <Segmented
           label={t('Bilder pro Sekunde')}
           value={settings.androidFps}
@@ -321,18 +343,21 @@ function Android({ settings }: { settings: Settings }) {
           ]}
           onChange={(androidFps) => updateSettings({ androidFps })}
         />
-      </Row>
-      <Row
+      </SettingRow>
+      <SettingRow
         label={t('Ton')}
         description={t('Ab Android 11. Der Ton spielt dann hier statt auf dem Handy.')}
       >
-        <Switch
-          checked={settings.androidAudio}
-          onChange={(androidAudio) => updateSettings({ androidAudio })}
-          label={t('Ton')}
-        />
-      </Row>
-      <Row
+        {({ describedBy }) => (
+          <Switch
+            describedBy={describedBy}
+            checked={settings.androidAudio}
+            onChange={(androidAudio) => updateSettings({ androidAudio })}
+            label={t('Ton')}
+          />
+        )}
+      </SettingRow>
+      <SettingRow
         label="adb"
         description={
           adb?.path
@@ -361,7 +386,7 @@ function Android({ settings }: { settings: Settings }) {
             {downloading ? t('Lädt…') : adb.own ? t('Neu laden') : t('Von Google laden')}
           </Button>
         )}
-      </Row>
+      </SettingRow>
       {result && (
         <p
           className={result.error ? 'pb-2 text-meta text-danger-ink' : 'pb-2 text-meta text-muted'}
@@ -370,27 +395,30 @@ function Android({ settings }: { settings: Settings }) {
           {result.text}
         </p>
       )}
-      <Row
+      <SettingRow
         label={t('Eigenes adb')}
         description={t('Pfad zu einem bestimmten adb. Leer lassen, damit UwUMirror selbst sucht.')}
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            updateSettings({ adbPath: path.trim() });
-          }}
-        >
-          <TextInput
-            aria-label={t('Eigenes adb')}
-            className="w-60"
-            value={path}
-            spellCheck={false}
-            placeholder={t('automatisch')}
-            onChange={(event) => setPath(event.target.value)}
-            onBlur={() => updateSettings({ adbPath: path.trim() })}
-          />
-        </form>
-      </Row>
+        {({ describedBy }) => (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              updateSettings({ adbPath: path.trim() });
+            }}
+          >
+            <TextInput
+              aria-describedby={describedBy}
+              aria-label={t('Eigenes adb')}
+              className="w-60"
+              value={path}
+              spellCheck={false}
+              placeholder={t('automatisch')}
+              onChange={(event) => setPath(event.target.value)}
+              onBlur={() => updateSettings({ adbPath: path.trim() })}
+            />
+          </form>
+        )}
+      </SettingRow>
     </>
   );
 }

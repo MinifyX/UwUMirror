@@ -12,7 +12,7 @@
     "tauri": "pnpm --filter @uwumirror/desktop tauri",
     "build": "pnpm --filter @uwumirror/desktop build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "prettier --check . && node scripts/check-i18n.mjs && pnpm --filter @uwumirror/desktop exec uwu-lint",
+    "lint": "prettier --check . && node scripts/check-i18n.mjs && pnpm --filter @uwumirror/desktop --filter @uwumirror/setup exec uwu-lint",
     "format": "prettier --write .",
     "build:setup": "node scripts/build-setup.mjs"
   },
