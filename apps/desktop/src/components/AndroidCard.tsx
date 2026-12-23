@@ -1,9 +1,9 @@
+import { Button, Card, Hint, Icon, ICONS, StatusLine } from '@uwusuite/design';
 import { useState } from 'react';
 import { api, errorText, type AdbStatus, type Device } from '../lib/api';
 import { t, useLanguage } from '../lib/i18n';
 import { platform } from '../lib/platform';
 import type { Stream } from '../lib/streams';
-import { Icon } from './Icon';
 
 type Props = {
   adb: AdbStatus | null;
@@ -71,71 +71,75 @@ export function AndroidCard({
     streams.find((s) => s.kind === 'android' && s.address === device.serial);
 
   return (
-    <section className="card" aria-labelledby="android-title">
-      <header className="card-head">
-        <span className="card-icon" aria-hidden>
-          <Icon name="android" size={20} />
-        </span>
-        <div className="card-heading">
-          <h2 id="android-title">Android</h2>
-          <p className="card-sub">{t('Über kabelloses Debugging oder USB')}</p>
-        </div>
-        {adb?.path && (
-          <button className="primary" onClick={onPair}>
-            <Icon name="qr" size={15} /> {t('Handy koppeln')}
-          </button>
-        )}
-      </header>
-
-      {adb === null && <p className="status-line">{t('Sucht adb…')}</p>}
+    <Card
+      title="Android"
+      subtitle={t('Über kabelloses Debugging oder USB')}
+      icon={ICONS.android}
+      aside={
+        adb?.path && (
+          <Button variant="primary" size="sm" icon={ICONS.qrCode} onClick={onPair}>
+            {t('Handy koppeln')}
+          </Button>
+        )
+      }
+    >
+      {adb === null && <StatusLine state="connecting">{t('Sucht adb…')}</StatusLine>}
 
       {adb && !adb.path && (
-        <div className="hint">
-          <Icon name="info" size={16} />
-          <div>
-            <p className="hint-title">{t('adb fehlt noch')}</p>
+        <Hint className="flex gap-2.5">
+          <Icon icon={ICONS.info} className="mt-0.5 shrink-0 text-muted" />
+          <div className="grid gap-1.5">
+            <p className="font-bold">{t('adb fehlt noch')}</p>
             <p>
               {t(
                 'Android-Handys spiegelt UwUMirror über adb, Googles Werkzeug für Entwickler. Es kommt nicht mit UwUMirror mit, weil dafür Googles eigene Bedingungen gelten.',
               )}{' '}
               {!adb.canDownload && adbPackageHint()}
             </p>
-            <div className="hint-actions">
+            <div className="flex flex-wrap gap-2">
               {adb.canDownload && (
-                <button className="primary" disabled={downloading} onClick={() => void download()}>
-                  <Icon name="download" size={15} />{' '}
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={ICONS.download}
+                  busy={downloading}
+                  onClick={() => void download()}
+                >
                   {downloading ? t('Lädt von Google…') : t('Von Google laden')}
-                </button>
+                </Button>
               )}
-              <button onClick={onRefresh}>{t('Erneut suchen')}</button>
+              <Button variant="secondary" size="sm" onClick={onRefresh}>
+                {t('Erneut suchen')}
+              </Button>
             </div>
-            {downloadError && <p className="form-error">{downloadError}</p>}
+            {downloadError && <p className="text-danger-ink">{downloadError}</p>}
           </div>
-        </div>
+        </Hint>
       )}
 
       {adb?.path && (
         <>
-          {error && (
-            <p className="status-line" data-state="error">
-              <i className="dot" aria-hidden />
-              {error}
-            </p>
-          )}
+          {error && <StatusLine state="error">{error}</StatusLine>}
           {devices.length === 0 && !error ? (
-            <p className="empty-line">
+            <p className="text-muted">
               {t('Noch kein Handy da. Einmal koppeln, dann taucht es hier von selbst auf.')}
             </p>
           ) : (
-            <ul className="device-list">
+            <ul className="grid gap-1.5">
               {devices.map((device) => {
                 const stream = running(device);
                 return (
-                  <li key={device.serial} className="device">
-                    <Icon name={device.wireless ? 'wifi' : 'usb'} size={16} />
-                    <span className="device-name">
-                      <b>{deviceName(device)}</b>
-                      <span className="device-meta">
+                  <li
+                    key={device.serial}
+                    className="flex items-center gap-3 rounded-control border border-hairline bg-canvas py-2 pr-2 pl-3"
+                  >
+                    <Icon
+                      icon={device.wireless ? ICONS.wifi : ICONS.wired}
+                      className="shrink-0 text-muted"
+                    />
+                    <span className="grid min-w-0 flex-1">
+                      <b className="truncate font-semibold">{deviceName(device)}</b>
+                      <span className="text-caption text-muted">
                         {device.state === 'device' && (device.wireless ? t('WLAN') : 'USB')}
                         {device.state === 'unauthorized' && t('Auf dem Handy erlauben')}
                         {device.state === 'offline' && t('Nicht erreichbar')}
@@ -144,24 +148,30 @@ export function AndroidCard({
                       </span>
                     </span>
                     {stream ? (
-                      <button onClick={() => onShow(stream.id)}>{t('Zeigen')}</button>
+                      <Button variant="secondary" size="sm" onClick={() => onShow(stream.id)}>
+                        {t('Zeigen')}
+                      </Button>
                     ) : (
-                      <button
-                        className="primary"
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        busy={starting === device.serial}
                         disabled={device.state !== 'device' || starting !== null}
                         onClick={() => void mirror(device)}
                       >
                         {starting === device.serial ? t('Startet…') : t('Spiegeln')}
-                      </button>
+                      </Button>
                     )}
                   </li>
                 );
               })}
             </ul>
           )}
-          <details className="how-to">
-            <summary>{t('So bereitest du das Handy vor')}</summary>
-            <ol className="steps">
+          <details className="uwu-disclosure">
+            <summary className="text-meta font-semibold text-accent-ink">
+              {t('So bereitest du das Handy vor')}
+            </summary>
+            <ol className="steps mt-2.5">
               <li>
                 {t(
                   'Einstellungen → Über das Telefon → sieben Mal auf „Build-Nummer“ tippen. Das schaltet die Entwickleroptionen frei.',
@@ -179,6 +189,6 @@ export function AndroidCard({
           </details>
         </>
       )}
-    </section>
+    </Card>
   );
 }

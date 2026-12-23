@@ -206,6 +206,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Nyu's painted poses (private repo); without the secret NYU_TOKEN the app has no Nyu.
+      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@b9d4d24ac024437569a2ecf0d3cfccd7f7d6e9e4 # v2.9.1
+        with:
+          token: ${{ secrets.NYU_TOKEN }}
+          path: apps/desktop/public/nyu
+      - run: mkdir -p apps/setup/public && cp -r apps/desktop/public/nyu apps/setup/public/
+        shell: bash
 
       # build-setup.mjs fetches it too; on its own step, a failed download
       # says so in the step's name instead of somewhere in a long build log.

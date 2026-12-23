@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 
 /**
- * NavIndicator from @uwusuite/design 1.15, ported: one pill behind the active row that slides
- * to the next one. Put it as a child of the row container. `active` picks the row (default:
- * aria-current / aria-selected); that row's own background moves to the pill (styles/motion.css).
+ * The package's NavIndicator with a selector: the package one follows the element with
+ * aria-selected, the tab's button, but here the pill must cover the whole tab with its close
+ * button. One pill behind the active tab that slides to the next one; the package's motion.css
+ * draws and moves it, styles/index.css gives it the tab's look.
  */
 export function NavIndicator({
   active: selector = '[aria-current="page"], [aria-current="true"], [aria-selected="true"]',

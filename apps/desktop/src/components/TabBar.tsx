@@ -1,7 +1,7 @@
+import { Icon, ICONS, StatusDot } from '@uwusuite/design';
 import { streamIcon } from '../lib/devices';
 import { t, useLanguage } from '../lib/i18n';
 import type { Stream } from '../lib/streams';
-import { Icon } from './Icon';
 import { NavIndicator } from './NavIndicator';
 
 type Props = {
@@ -24,6 +24,7 @@ export function TabBar({ streams, activeId, onSelect, onStop }: Props) {
       <div className="tabs" role="tablist" aria-label={t('Streams')}>
         <div className="tab" data-active={activeId === null}>
           <button
+            type="button"
             role="tab"
             className="tab-select"
             aria-selected={activeId === null}
@@ -31,7 +32,7 @@ export function TabBar({ streams, activeId, onSelect, onStop }: Props) {
             title={t('Start (Strg+0)')}
           >
             <span className="tab-icon" aria-hidden>
-              <Icon name="home" size={15} />
+              <Icon icon={ICONS.home} size="sm" />
             </span>
             <span className="tab-title">{t('Start')}</span>
           </button>
@@ -51,6 +52,7 @@ export function TabBar({ streams, activeId, onSelect, onStop }: Props) {
               }}
             >
               <button
+                type="button"
                 role="tab"
                 className="tab-select"
                 aria-selected={active}
@@ -62,18 +64,19 @@ export function TabBar({ streams, activeId, onSelect, onStop }: Props) {
                 onClick={() => onSelect(stream.id)}
               >
                 <span className="tab-icon" aria-hidden>
-                  <Icon name={streamIcon(stream)} size={15} />
-                  <i className="dot" data-state={stream.paused ? 'idle' : 'online'} />
+                  <Icon icon={streamIcon(stream)} size="sm" />
+                  <StatusDot state={stream.paused ? 'offline' : 'online'} />
                 </span>
                 <span className="tab-title">{stream.name}</span>
               </button>
               <button
+                type="button"
                 className="tab-close"
                 onClick={() => onStop(stream.id)}
                 title={t('Spiegelung beenden')}
                 aria-label={t('{name}: Spiegelung beenden', { name: stream.name })}
               >
-                ×
+                <Icon icon={ICONS.close} size="xs" />
               </button>
             </div>
           );

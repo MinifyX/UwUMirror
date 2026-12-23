@@ -1,3 +1,4 @@
+import { Button, Icon, ICONS, NyuScene, Tag } from '@uwusuite/design';
 import { useEffect, useRef, useState } from 'react';
 import type { AudioStatus } from '../lib/api';
 import { streamIcon, streamSource } from '../lib/devices';
@@ -5,8 +6,6 @@ import { t, useLanguage } from '../lib/i18n';
 import { platform } from '../lib/platform';
 import type { PlayerInfo } from '../lib/player';
 import type { Stream } from '../lib/streams';
-import { Icon } from './Icon';
-import { NyuScene } from './nyu/scenes';
 
 type Props = {
   stream: Stream;
@@ -67,13 +66,15 @@ export function StreamView({ stream, fullscreen, onToggleFullscreen, onStop }: P
   const height = info.height || stream.height;
   const audio = audioLabel(stream.audio);
 
+  // On the dark full-screen bar the quiet buttons take the stage's colours.
+  const quiet = fullscreen ? 'text-stage-ink hover:bg-stage-border' : undefined;
   const bar = (
     <>
-      <span className="stream-title">
-        <Icon name={streamIcon(stream)} size={17} />
-        <b>{stream.name}</b>
+      <span className="flex min-w-0 items-center gap-2.5">
+        <Icon icon={streamIcon(stream)} size="md" className="shrink-0" />
+        <b className="truncate">{stream.name}</b>
         <span
-          className="meta"
+          className={`font-mono text-caption whitespace-nowrap tabular-nums ${fullscreen ? 'text-stage-muted' : 'text-muted'}`}
           title={t('Dekodiert mit {backend}', { backend: BACKENDS[info.backend] })}
         >
           {streamSource(stream)}
@@ -81,25 +82,27 @@ export function StreamView({ stream, fullscreen, onToggleFullscreen, onStop }: P
         </span>
       </span>
       {audio && (
-        <span className="badge" data-tone={stream.audio === 'playing' ? 'ok' : 'muted'}>
-          <Icon name={stream.audio === 'playing' ? 'volume' : 'volumeOff'} size={14} />
+        <Tag tone={stream.audio === 'playing' ? 'success' : 'neutral'} className="gap-1.5">
+          <Icon icon={stream.audio === 'playing' ? ICONS.sound : ICONS.soundOff} size="xs" />
           {audio}
-        </span>
+        </Tag>
       )}
-      <span className="spacer" />
+      <span className="flex-1" />
       {!audioOnly && (
-        <button
-          className="quiet"
+        <Button
+          variant="ghost"
+          size="sm"
+          className={quiet}
+          icon={fullscreen ? ICONS.exitFullscreen : ICONS.fullscreen}
           onClick={toggle}
           title={fullscreen ? t('Vollbild verlassen (F11)') : t('Vollbild (F11)')}
         >
-          <Icon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} size={15} />{' '}
           {fullscreen ? t('Vollbild verlassen') : t('Vollbild')}
-        </button>
+        </Button>
       )}
-      <button className="danger" onClick={onStop}>
-        <Icon name="stop" size={14} /> {t('Beenden')}
-      </button>
+      <Button variant="danger" size="sm" icon={ICONS.stop} onClick={onStop}>
+        {t('Beenden')}
+      </Button>
     </>
   );
 
@@ -117,25 +120,28 @@ export function StreamView({ stream, fullscreen, onToggleFullscreen, onStop }: P
         data-waiting={waiting || audioOnly || !!info.error}
       >
         {audioOnly && (
-          <div className="stage-message">
-            <NyuScene name="welcome" className="stage-scene" />
-            <p className="stage-title">
+          <div className="relative grid max-w-[440px] justify-items-center gap-1 p-6 text-center leading-reading text-stage-muted">
+            <NyuScene name="welcome" className="mb-2.5 h-36 w-auto" />
+            <p className="text-section font-bold text-stage-ink">
               {t('{name} spielt Musik über diesen Computer', { name: stream.name })}
             </p>
             <p>{t('Nur Ton, kein Bild. Lautstärke und Titel steuerst du am Gerät.')}</p>
           </div>
         )}
         {waiting && (
-          <div className="stage-message">
-            <NyuScene name="connecting" className="stage-scene" />
-            <p className="stage-title">{t('Warte auf das erste Bild…')}</p>
+          <div className="relative grid max-w-[440px] justify-items-center gap-1 p-6 text-center leading-reading text-stage-muted">
+            <NyuScene name="connecting" className="mb-2.5 h-36 w-auto" />
+            <p className="text-section font-bold text-stage-ink">
+              {t('Warte auf das erste Bild…')}
+            </p>
             <p>{t('Das dauert meist nur einen Moment.')}</p>
           </div>
         )}
         {info.error && (
-          <div className="stage-message">
-            <NyuScene name="loadError" className="stage-scene" />
-            <p className="stage-title">{t('Dieses System kann das Video nicht anzeigen')}</p>
+          <div className="relative grid max-w-[440px] justify-items-center gap-1 p-6 text-center leading-reading text-stage-muted">
+            <p className="text-section font-bold text-stage-ink">
+              {t('Dieses System kann das Video nicht anzeigen')}
+            </p>
             <p>
               {platform() === 'linux'
                 ? t(
@@ -146,8 +152,8 @@ export function StreamView({ stream, fullscreen, onToggleFullscreen, onStop }: P
           </div>
         )}
         {stream.paused && !waiting && (
-          <div className="stage-paused">
-            <Icon name="pause" size={16} />
+          <div className="absolute bottom-[18px] left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-pill border border-stage-border bg-stage-overlay px-3.5 py-2 text-meta text-stage-ink">
+            <Icon icon={ICONS.pause} />
             {t('Pausiert – der Bildschirm ist gesperrt oder die App im Hintergrund.')}
           </div>
         )}

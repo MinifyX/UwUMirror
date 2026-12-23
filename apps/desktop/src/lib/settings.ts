@@ -6,6 +6,7 @@
  * whenever a setting that concerns them changes.
  */
 
+import { ACCENTS, type Accent } from '@uwusuite/design';
 import { useSyncExternalStore } from 'react';
 import { language } from './i18n';
 
@@ -29,6 +30,8 @@ export const RESOLUTIONS: Record<AirplayResolution, [number, number]> = {
 export type Settings = {
   language: LanguageSetting;
   theme: ThemeSetting;
+  /** The suite's accent colour (Darstellung → Akzentfarbe). */
+  accent: Accent;
   motion: MotionSetting;
   /** Show a new stream's tab as soon as it starts. */
   showNewStreams: boolean;
@@ -59,6 +62,7 @@ export type Settings = {
 export const DEFAULT_SETTINGS: Settings = {
   language: 'system',
   theme: 'dark',
+  accent: 'pink',
   motion: 'system',
   showNewStreams: true,
   fullscreenNewStreams: false,
@@ -91,6 +95,7 @@ export function sanitize(raw: unknown): Settings {
   return {
     language: oneOf(input.language, ['system', 'de', 'en'] as const, d.language),
     theme: oneOf(input.theme, ['system', 'light', 'dark'] as const, d.theme),
+    accent: oneOf(input.accent, ACCENTS, d.accent),
     motion: oneOf(input.motion, ['system', 'on', 'off'] as const, d.motion),
     showNewStreams: bool(input.showNewStreams, d.showNewStreams),
     fullscreenNewStreams: bool(input.fullscreenNewStreams, d.fullscreenNewStreams),
@@ -171,6 +176,8 @@ export function applyAppearance() {
     const dark = theme === 'dark' || (theme === 'system' && darkQuery().matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.lang = language(current);
+    if (current.accent === 'pink') delete document.documentElement.dataset.accent;
+    else document.documentElement.dataset.accent = current.accent;
     if (motionAllowed()) delete document.documentElement.dataset.motion;
     else document.documentElement.dataset.motion = 'reduced';
   };

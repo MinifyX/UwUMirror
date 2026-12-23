@@ -1,8 +1,15 @@
+import {
+  Button,
+  Dialog,
+  Field,
+  NyuScene,
+  Segmented,
+  StatusLine,
+  TextInput,
+} from '@uwusuite/design';
 import { useEffect, useState } from 'react';
 import { api, errorText, type QrPairing } from '../lib/api';
 import { t, useLanguage } from '../lib/i18n';
-import { Modal } from './Modal';
-import { NyuScene } from './nyu/scenes';
 
 type Mode = 'qr' | 'code' | 'address';
 type Phase =
@@ -81,165 +88,178 @@ export function PairDialog({ onClose }: { onClose: () => void }) {
   const addressValid = /^[\w.:[\]-]+:\d{2,5}$/.test(address.trim());
 
   return (
-    <Modal
+    <Dialog
+      open
       title={t('Handy koppeln')}
-      onCancel={onClose}
+      onClose={onClose}
+      width="md"
+      padded
       footer={
-        <>
-          <span className="spacer" />
-          {phase.state === 'done' ? (
-            <button className="primary" onClick={onClose}>
-              {t('Fertig')}
-            </button>
-          ) : (
-            <button onClick={onClose}>{t('Abbrechen')}</button>
-          )}
-        </>
+        phase.state === 'done' ? (
+          <Button variant="primary" onClick={onClose}>
+            {t('Fertig')}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={onClose}>
+            {t('Abbrechen')}
+          </Button>
+        )
       }
     >
-      <div className="segmented" role="radiogroup" aria-label={t('Art der Kopplung')}>
-        {(
-          [
-            ['qr', t('QR-Code')],
-            ['code', t('Kopplungscode')],
-            ['address', t('Adresse')],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            role="radio"
-            aria-checked={mode === value}
-            onClick={() => switchTo(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <div className="grid gap-4">
+        <Segmented
+          label={t('Art der Kopplung')}
+          value={mode}
+          onChange={switchTo}
+          options={[
+            { value: 'qr', label: t('QR-Code') },
+            { value: 'code', label: t('Kopplungscode') },
+            { value: 'address', label: t('Adresse') },
+          ]}
+          className="justify-self-start"
+        />
 
-      {phase.state === 'done' ? (
-        <div className="pair-done">
-          <NyuScene name="done" className="pair-scene" />
-          <p className="dialog-lead">
-            {mode === 'address'
-              ? t('Verbunden! Das Handy steht jetzt in der Liste.')
-              : t('Gekoppelt! Das Handy taucht gleich in der Liste auf – ab jetzt ganz ohne Code.')}
-          </p>
-        </div>
-      ) : mode === 'qr' ? (
-        <div className="pair-qr">
-          <div className="qr-frame" aria-label={t('QR-Code zum Koppeln')} role="img">
-            {qr ? (
-              // Our own SVG, drawn by Rust's qrcode crate from a random name
-              // and password: nothing from outside ends up in here.
-              <div dangerouslySetInnerHTML={{ __html: qr.svg }} />
-            ) : (
-              <NyuScene name="pair" />
-            )}
-          </div>
-          <ol className="steps">
-            <li>{t('Auf dem Handy: Entwickleroptionen → Kabelloses Debugging → einschalten.')}</li>
-            <li>{t('„Gerät über QR-Code koppeln“ antippen.')}</li>
-            <li>{t('Diesen Code scannen. Handy und Computer müssen im selben WLAN sein.')}</li>
-          </ol>
-          {phase.state === 'busy' && qr && (
-            <p className="status-line" data-state="starting">
-              <i className="dot" aria-hidden />
-              {t('Warte auf das Handy…')}
+        {phase.state === 'done' ? (
+          <div className="grid justify-items-center gap-2 text-center">
+            <NyuScene name="done" className="h-40 w-auto" />
+            <p className="leading-reading">
+              {mode === 'address'
+                ? t('Verbunden! Das Handy steht jetzt in der Liste.')
+                : t(
+                    'Gekoppelt! Das Handy taucht gleich in der Liste auf – ab jetzt ganz ohne Code.',
+                  )}
             </p>
-          )}
-        </div>
-      ) : mode === 'code' ? (
-        <form
-          className="form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (addressValid && /^\d{6}$/.test(code.trim())) void pairWithCode();
-          }}
-        >
-          <p className="dialog-lead">
-            {t(
-              'Auf dem Handy unter „Kabelloses Debugging“ → „Gerät über Kopplungscode koppeln“: Dort stehen eine Adresse und sechs Ziffern.',
-            )}
-          </p>
-          <div className="form-row">
-            <label className="field grow">
-              <span>{t('IP-Adresse und Port')}</span>
-              <input
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="192.168.1.23:37215"
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </label>
-            <label className="field">
-              <span>{t('Kopplungscode')}</span>
-              <input
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="123456"
-                inputMode="numeric"
-                autoComplete="off"
-              />
-            </label>
           </div>
-          <button
-            className="primary"
-            type="submit"
-            disabled={phase.state === 'busy' || !addressValid || code.length !== 6}
+        ) : mode === 'qr' ? (
+          <div className="grid grid-cols-[200px_1fr] items-center gap-[18px]">
+            <div className="qr-frame" aria-label={t('QR-Code zum Koppeln')} role="img">
+              {qr ? (
+                // Our own SVG, drawn by Rust's qrcode crate from a random name
+                // and password: nothing from outside ends up in here.
+                <div dangerouslySetInnerHTML={{ __html: qr.svg }} />
+              ) : (
+                <NyuScene name="pair" className="h-full w-auto" />
+              )}
+            </div>
+            <ol className="steps">
+              <li>
+                {t('Auf dem Handy: Entwickleroptionen → Kabelloses Debugging → einschalten.')}
+              </li>
+              <li>{t('„Gerät über QR-Code koppeln“ antippen.')}</li>
+              <li>{t('Diesen Code scannen. Handy und Computer müssen im selben WLAN sein.')}</li>
+            </ol>
+            {phase.state === 'busy' && qr && (
+              <div className="col-span-full">
+                <StatusLine state="connecting">{t('Warte auf das Handy…')}</StatusLine>
+              </div>
+            )}
+          </div>
+        ) : mode === 'code' ? (
+          <form
+            className="grid justify-items-start gap-3.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (addressValid && /^\d{6}$/.test(code.trim())) void pairWithCode();
+            }}
           >
-            {phase.state === 'busy' ? t('Koppelt…') : t('Koppeln')}
-          </button>
-        </form>
-      ) : (
-        <form
-          className="form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (addressValid) void connect();
-          }}
-        >
-          <p className="dialog-lead">
-            {t(
-              'Für Handys, die schon gekoppelt sind (die Adresse steht oben unter „Kabelloses Debugging“) oder mit adb tcpip lauschen.',
+            <p className="leading-reading">
+              {t(
+                'Auf dem Handy unter „Kabelloses Debugging“ → „Gerät über Kopplungscode koppeln“: Dort stehen eine Adresse und sechs Ziffern.',
+              )}
+            </p>
+            <div className="grid w-full grid-cols-[1fr_10rem] gap-3">
+              <Field label={t('IP-Adresse und Port')}>
+                {(id, describedBy) => (
+                  <TextInput
+                    id={id}
+                    aria-describedby={describedBy}
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder="192.168.1.23:37215"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                )}
+              </Field>
+              <Field label={t('Kopplungscode')}>
+                {(id, describedBy) => (
+                  <TextInput
+                    id={id}
+                    aria-describedby={describedBy}
+                    value={code}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="123456"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    className="tabular-nums"
+                  />
+                )}
+              </Field>
+            </div>
+            <Button
+              variant="primary"
+              type="submit"
+              busy={phase.state === 'busy'}
+              disabled={phase.state === 'busy' || !addressValid || code.length !== 6}
+            >
+              {phase.state === 'busy' ? t('Koppelt…') : t('Koppeln')}
+            </Button>
+          </form>
+        ) : (
+          <form
+            className="grid justify-items-start gap-3.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (addressValid) void connect();
+            }}
+          >
+            <p className="leading-reading">
+              {t(
+                'Für Handys, die schon gekoppelt sind (die Adresse steht oben unter „Kabelloses Debugging“) oder mit adb tcpip lauschen.',
+              )}
+            </p>
+            <Field label={t('IP-Adresse und Port')} className="w-full">
+              {(id, describedBy) => (
+                <TextInput
+                  id={id}
+                  aria-describedby={describedBy}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="192.168.1.23:5555"
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              )}
+            </Field>
+            <Button
+              variant="primary"
+              type="submit"
+              busy={phase.state === 'busy'}
+              disabled={phase.state === 'busy' || !addressValid}
+            >
+              {phase.state === 'busy' ? t('Verbindet…') : t('Verbinden')}
+            </Button>
+          </form>
+        )}
+
+        {phase.state === 'error' && (
+          <p className="text-danger-ink" role="alert">
+            {phase.message}{' '}
+            {mode === 'qr' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQr(null);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                {t('Neuen Code zeigen')}
+              </Button>
             )}
           </p>
-          <label className="field">
-            <span>{t('IP-Adresse und Port')}</span>
-            <input
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="192.168.1.23:5555"
-              spellCheck={false}
-              autoComplete="off"
-            />
-          </label>
-          <button
-            className="primary"
-            type="submit"
-            disabled={phase.state === 'busy' || !addressValid}
-          >
-            {phase.state === 'busy' ? t('Verbindet…') : t('Verbinden')}
-          </button>
-        </form>
-      )}
-
-      {phase.state === 'error' && (
-        <p className="form-error">
-          {phase.message}{' '}
-          {mode === 'qr' && (
-            <button
-              className="link-button"
-              onClick={() => {
-                setQr(null);
-                setAttempt((n) => n + 1);
-              }}
-            >
-              {t('Neuen Code zeigen')}
-            </button>
-          )}
-        </p>
-      )}
-    </Modal>
+        )}
+      </div>
+    </Dialog>
   );
 }

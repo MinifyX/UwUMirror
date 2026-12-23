@@ -1,3 +1,4 @@
+import { Button, Card, Icon, NyuScene } from '@uwusuite/design';
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorText, type AdbStatus, type AirplayStatus, type Device } from '../lib/api';
 import { streamIcon, streamSource } from '../lib/devices';
@@ -6,8 +7,6 @@ import { useSettings } from '../lib/settings';
 import type { Stream } from '../lib/streams';
 import { AirplayCard } from './AirplayCard';
 import { AndroidCard } from './AndroidCard';
-import { Icon } from './Icon';
-import { NyuScene } from './nyu/scenes';
 import { PairDialog } from './PairDialog';
 
 type Props = {
@@ -67,64 +66,71 @@ export function Home(props: Props) {
   const { streams } = props;
   return (
     <div className="home uwu-page">
-      <section className="home-hero">
-        <NyuScene name={streams.length > 0 ? 'connecting' : 'waiting'} className="home-scene" />
-        <div>
-          <h1 className="home-title">
-            {streams.length === 0
-              ? t('Bereit zum Spiegeln')
-              : streams.length === 1
-                ? t('Ein Gerät spiegelt gerade')
-                : t('{count} Geräte spiegeln gerade', { count: streams.length })}
-          </h1>
-          <p className="home-text">
-            {t(
-              'iPhones, iPads, Macs und Android-Handys in deinem Netzwerk zeigen ihren Bildschirm hier – ohne Cloud, ohne Konto.',
-            )}
-          </p>
-        </div>
-      </section>
-
-      {streams.length > 0 && (
-        <section className="running" aria-label={t('Laufende Streams')}>
-          {streams.map((stream) => (
-            <div key={stream.id} className="running-item">
-              <Icon name={streamIcon(stream)} size={18} />
-              <span className="running-name">
-                <b>{stream.name}</b>
-                <span className="device-meta">
-                  {streamSource(stream)}
-                  {stream.width > 0 && ` · ${stream.width} × ${stream.height}`}
-                </span>
-              </span>
-              <button onClick={() => props.onShow(stream.id)}>{t('Zeigen')}</button>
-              <button className="quiet" onClick={() => props.onStop(stream.id)}>
-                {t('Beenden')}
-              </button>
-            </div>
-          ))}
+      <div className="home-column">
+        <section className="flex items-center gap-7 max-[640px]:flex-col max-[640px]:items-start">
+          <NyuScene
+            name={streams.length > 0 ? 'connecting' : 'waiting'}
+            className="h-40 w-auto shrink-0"
+          />
+          <div>
+            <h1 className="mb-1.5 text-title font-bold tracking-[-0.02em]">
+              {streams.length === 0
+                ? t('Bereit zum Spiegeln')
+                : streams.length === 1
+                  ? t('Ein Gerät spiegelt gerade')
+                  : t('{count} Geräte spiegeln gerade', { count: streams.length })}
+            </h1>
+            <p className="max-w-[520px] leading-reading text-muted">
+              {t(
+                'iPhones, iPads, Macs und Android-Handys in deinem Netzwerk zeigen ihren Bildschirm hier – ohne Cloud, ohne Konto.',
+              )}
+            </p>
+          </div>
         </section>
-      )}
 
-      <div className="cards uwu-stagger">
-        <AirplayCard
-          enabled={settings.airplayEnabled}
-          name={props.receiverName}
-          status={props.airplay}
-          ffmpeg={props.ffmpeg}
-          onToggle={props.onAirplayToggle}
-          onRecheckFfmpeg={props.onRecheckFfmpeg}
-        />
-        <AndroidCard
-          adb={adb}
-          devices={devices}
-          error={deviceError}
-          streams={streams}
-          onPair={() => setPairing(true)}
-          onMirror={props.onMirror}
-          onShow={props.onShow}
-          onRefresh={refreshAdb}
-        />
+        {streams.length > 0 && (
+          <Card aria-label={t('Laufende Streams')} className="gap-2 p-3">
+            {streams.map((stream) => (
+              <div key={stream.id} className="flex items-center gap-3 px-2 py-1">
+                <Icon icon={streamIcon(stream)} size="md" className="text-muted" />
+                <span className="grid min-w-0 flex-1">
+                  <b className="truncate font-semibold">{stream.name}</b>
+                  <span className="text-caption text-muted tabular-nums">
+                    {streamSource(stream)}
+                    {stream.width > 0 && ` · ${stream.width} × ${stream.height}`}
+                  </span>
+                </span>
+                <Button variant="secondary" size="sm" onClick={() => props.onShow(stream.id)}>
+                  {t('Zeigen')}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => props.onStop(stream.id)}>
+                  {t('Beenden')}
+                </Button>
+              </div>
+            ))}
+          </Card>
+        )}
+
+        <div className="cards uwu-stagger">
+          <AirplayCard
+            enabled={settings.airplayEnabled}
+            name={props.receiverName}
+            status={props.airplay}
+            ffmpeg={props.ffmpeg}
+            onToggle={props.onAirplayToggle}
+            onRecheckFfmpeg={props.onRecheckFfmpeg}
+          />
+          <AndroidCard
+            adb={adb}
+            devices={devices}
+            error={deviceError}
+            streams={streams}
+            onPair={() => setPairing(true)}
+            onMirror={props.onMirror}
+            onShow={props.onShow}
+            onRefresh={refreshAdb}
+          />
+        </div>
       </div>
 
       {pairing && <PairDialog onClose={() => setPairing(false)} />}
