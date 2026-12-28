@@ -1,3 +1,5 @@
+> **Archived.** UwUMirror is no longer developed: no new versions and no security updates. The code stays open, forks are welcome.
+
 <p align="center">
   <img src="brand/uwumirror-app-icon.svg" width="112" alt="UwUMirror logo" />
 </p>
